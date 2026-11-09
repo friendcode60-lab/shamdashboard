@@ -20,6 +20,9 @@ const CODE_QUOTES = [
 
 const ALL_QUESTIONS = DSA_SECTIONS.flatMap((s) => s.questions);
 
+// Guard: if the photo pointer is ever empty (e.g. mid-replacement), show initials instead of crashing.
+const AVATAR_URL: string | undefined = (avatar as { url?: string } | undefined)?.url;
+
 function greetingFor(hour: number) {
   if (hour < 5) return "Burning the midnight oil";
   if (hour < 12) return "Good morning";
@@ -68,11 +71,17 @@ export function CommandBar() {
         <div className="flex items-center gap-4">
           <div className="relative h-20 w-20 shrink-0">
             <div className="avatar-ring absolute inset-0 rounded-full" aria-hidden />
-            <img
-              src={avatar.url}
-              alt="Yogesh Ganesh Gawande"
-              className="absolute inset-[3px] h-[calc(100%-6px)] w-[calc(100%-6px)] rounded-full border-2 border-background object-cover"
-            />
+            {AVATAR_URL ? (
+              <img
+                src={AVATAR_URL}
+                alt="Yogesh Ganesh Gawande"
+                className="absolute inset-[3px] h-[calc(100%-6px)] w-[calc(100%-6px)] rounded-full border-2 border-background object-cover"
+              />
+            ) : (
+              <div className="absolute inset-[3px] grid place-content-center rounded-full border-2 border-background bg-surface font-mono text-xl font-bold text-primary">
+                YG
+              </div>
+            )}
             <span
               className="animate-pulse-dot absolute bottom-1 right-1 h-4 w-4 rounded-full border-2 border-background bg-primary"
               title="Online"

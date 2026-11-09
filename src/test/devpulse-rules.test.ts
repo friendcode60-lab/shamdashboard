@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import { DSA_SECTIONS } from "@/data/dsa-sheet";
 import { computeProgress } from "@/lib/dsa";
 import { computeStreak } from "@/lib/streak";
+import { hasQuestionNote, notedQuestionIds, saveQuestionNote } from "@/lib/question-notes";
+import { addSubject, removeSubject } from "@/lib/subjects";
 import { BREAK_MS, WORK_MS, displayMs, initialTimer, pause, start, switchMode, tick } from "@/lib/timer";
 
 const ALL = DSA_SECTIONS.flatMap((s) => s.questions);
@@ -26,6 +28,32 @@ describe("DSA progress counts", () => {
     const solved = { [ALL[0]!.id]: true, [ALL[1]!.id]: true };
     expect(computeProgress(ALL, solved)).toEqual({ total: 553, solved: 2, remaining: 551, percent: 0.4 });
     expect(computeProgress(ALL, {})).toMatchObject({ solved: 0, remaining: 553, percent: 0 });
+  });
+});
+
+describe("per-question notes", () => {
+  it("saves a note under its question id and removes it once emptied", () => {
+    let m = saveQuestionNote({}, "a2z-1", { text: "use two pointers" }, 10);
+    expect(m["a2z-1"]).toEqual({ text: "use two pointers", code: "", updatedAt: 10 });
+    expect(hasQuestionNote(m, "a2z-2")).toBe(false);
+    m = saveQuestionNote(m, "x-5", { code: "int x;" }, 20);
+    expect(notedQuestionIds(m)).toEqual(["x-5", "a2z-1"]);
+    m = saveQuestionNote(m, "a2z-1", { text: "  " }, 30);
+    expect(m["a2z-1"]).toBeUndefined();
+  });
+});
+
+describe("note subjects", () => {
+  it("adds new subjects but ignores blanks and case-insensitive duplicates", () => {
+    expect(addSubject(["Java"], "  Operating   Systems ")).toEqual(["Java", "Operating Systems"]);
+    expect(addSubject(["Java"], "java")).toEqual(["Java"]);
+    expect(addSubject(["Java"], "   ")).toEqual(["Java"]);
+  });
+
+  it("only removes a subject when no note uses it", () => {
+    const notes = [{ category: "SQL" }];
+    expect(removeSubject(["SQL", "OS"], "SQL", notes)).toEqual(["SQL", "OS"]);
+    expect(removeSubject(["SQL", "OS"], "OS", notes)).toEqual(["SQL"]);
   });
 });
 

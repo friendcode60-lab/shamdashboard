@@ -34,4 +34,5 @@ use the editor.
 - All user data (DSA ticks, notes, projects, todos, timer) persists in localStorage through `usePersistentState` in `src/lib/storage.ts`; it loads after hydration to avoid SSR mismatches.
 - DSA questions live in generated `src/data/dsa-sheet.ts`, extracted from the user's uploaded PDF; keep question ids (`a2z-N`, `x-N`) stable because saved progress is keyed by them.
 - Pure rules (progress counts, streak, timer phases) live in `src/lib/*.ts` and are covered by `src/test/devpulse-rules.test.ts`; keep UI routes thin over them.
+- Per-question DSA notes are keyed by question id in one map and edited only through the shared `QuestionNotesSheet`, so the tracker and Key Notes stay in sync.
 - Each dashboard tab is its own route (`/`, `/notes`, `/projects`, `/focus`) sharing the command bar and tab nav in `__root.tsx`.

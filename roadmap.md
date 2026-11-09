@@ -9,3 +9,5 @@
 - [x] localStorage persistence everywhere
 - [x] Attach original DSA sheet PDF (view/download) in the tracker
 - [x] Tests for progress counting and timer rules
+- [x] Per-question notes window in DSA tracker (click title), also listed under Key Notes
+- [x] Subject-based Key Notes: subject list, add/remove subjects, pick subject when adding a note

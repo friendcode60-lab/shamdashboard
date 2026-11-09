@@ -10,7 +10,10 @@ import {
   Percent,
   RotateCcw,
   Search,
+  StickyNote,
 } from "lucide-react";
+import { QuestionNotesSheet, useQuestionNotes } from "@/components/QuestionNotesSheet";
+import { hasQuestionNote, type QuestionNotesMap } from "@/lib/question-notes";
 import { DSA_SECTIONS } from "@/data/dsa-sheet";
 import sheetPdf from "@/assets/striver-a2z-dsa-sheet-yogesh.pdf.asset.json";
 import {
@@ -71,6 +74,8 @@ function DsaTracker() {
   const [solved, setSolved] = usePersistentState<SolvedMap>("dsa-solved", {});
   const [open, setOpen] = usePersistentState<string[]>("dsa-open-sections", DSA_SECTIONS.slice(0, 1).map((s) => s.id));
   const [filters, setFilters] = useState<DsaFilters>(DEFAULT_FILTERS);
+  const [qNotes] = useQuestionNotes();
+  const [noteFor, setNoteFor] = useState<string | null>(null);
   const { markActive } = useActivity();
 
   const overall = useMemo(() => computeProgress(ALL, solved), [solved]);
@@ -199,6 +204,8 @@ function DsaTracker() {
               open={filtering || open.includes(section.id)}
               onToggleOpen={() => toggleSection(section.id)}
               onToggle={toggle}
+              notes={qNotes}
+              onOpenNotes={setNoteFor}
             />
           );
         })}
@@ -208,6 +215,8 @@ function DsaTracker() {
           </p>
         )}
       </div>
+
+      <QuestionNotesSheet questionId={noteFor} onOpenChange={(o) => !o && setNoteFor(null)} />
     </div>
   );
 }
@@ -318,6 +327,8 @@ function SectionCard({
   open,
   onToggleOpen,
   onToggle,
+  notes,
+  onOpenNotes,
 }: {
   section: DsaSection;
   questions: DsaQuestion[];
@@ -325,6 +336,8 @@ function SectionCard({
   open: boolean;
   onToggleOpen: () => void;
   onToggle: (id: string, v: boolean) => void;
+  notes: QuestionNotesMap;
+  onOpenNotes: (id: string) => void;
 }) {
   const p = computeProgress(section.questions, solved);
   const complete = p.total > 0 && p.solved === p.total;
@@ -357,7 +370,14 @@ function SectionCard({
       {open && (
         <ul className="divide-y divide-border border-t border-border">
           {questions.map((q) => (
-            <QuestionRow key={q.id} q={q} checked={!!solved[q.id]} onToggle={onToggle} />
+            <QuestionRow
+              key={q.id}
+              q={q}
+              checked={!!solved[q.id]}
+              onToggle={onToggle}
+              hasNote={hasQuestionNote(notes, q.id)}
+              onOpenNotes={() => onOpenNotes(q.id)}
+            />
           ))}
         </ul>
       )}
@@ -376,12 +396,15 @@ function QuestionRow({
   q,
   checked,
   onToggle,
+  hasNote,
+  onOpenNotes,
 }: {
   q: DsaQuestion;
   checked: boolean;
   onToggle: (id: string, v: boolean) => void;
+  hasNote: boolean;
+  onOpenNotes: () => void;
 }) {
-  const inputId = `q-${q.id}`;
   return (
     <li
       className={cn(
@@ -390,21 +413,37 @@ function QuestionRow({
       )}
     >
       <Checkbox
-        id={inputId}
         checked={checked}
         onCheckedChange={(v) => onToggle(q.id, v === true)}
         className="h-5 w-5 rounded-md"
         aria-label={`Mark "${q.title}" as solved`}
       />
       <span className="hidden font-mono text-xs text-muted-foreground md:block">#{q.no}</span>
-      <label htmlFor={inputId} className="min-w-0 cursor-pointer">
-        <span className={cn("text-sm", checked && "text-muted-foreground line-through decoration-primary/60")}>
+      <button
+        type="button"
+        onClick={onOpenNotes}
+        title="Open my notes for this question"
+        className="group/title flex min-w-0 items-center gap-2 text-left"
+      >
+        <span
+          className={cn(
+            "text-sm group-hover/title:text-accent group-hover/title:underline",
+            checked && "text-muted-foreground line-through decoration-primary/60",
+          )}
+        >
           {q.title}
         </span>
         {q.pattern && (
-          <span className="ml-2 rounded bg-accent/10 px-1.5 py-0.5 font-mono text-[10px] text-accent">{q.pattern}</span>
+          <span className="rounded bg-accent/10 px-1.5 py-0.5 font-mono text-[10px] text-accent">{q.pattern}</span>
         )}
-      </label>
+        <StickyNote
+          aria-label={hasNote ? "Has notes" : "Add notes"}
+          className={cn(
+            "h-3.5 w-3.5 shrink-0 transition-opacity",
+            hasNote ? "text-primary" : "text-muted-foreground opacity-0 group-hover/title:opacity-100",
+          )}
+        />
+      </button>
 
       <div className="col-span-2 flex flex-wrap items-center gap-2 pl-8 md:contents">
         <span className="font-mono text-xs tabular-nums text-muted-foreground md:text-right">

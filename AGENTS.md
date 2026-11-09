@@ -28,3 +28,10 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## DevPulse project rules
+
+- All user data (DSA ticks, notes, projects, todos, timer) persists in localStorage through `usePersistentState` in `src/lib/storage.ts`; it loads after hydration to avoid SSR mismatches.
+- DSA questions live in generated `src/data/dsa-sheet.ts`, extracted from the user's uploaded PDF; keep question ids (`a2z-N`, `x-N`) stable because saved progress is keyed by them.
+- Pure rules (progress counts, streak, timer phases) live in `src/lib/*.ts` and are covered by `src/test/devpulse-rules.test.ts`; keep UI routes thin over them.
+- Each dashboard tab is its own route (`/`, `/notes`, `/projects`, `/focus`) sharing the command bar and tab nav in `__root.tsx`.

@@ -1,0 +1,60 @@
+import { describe, expect, it } from "vitest";
+import { DSA_SECTIONS } from "@/data/dsa-sheet";
+import { computeProgress } from "@/lib/dsa";
+import { computeStreak } from "@/lib/streak";
+import { BREAK_MS, WORK_MS, displayMs, initialTimer, pause, start, switchMode, tick } from "@/lib/timer";
+
+const ALL = DSA_SECTIONS.flatMap((s) => s.questions);
+
+describe("DSA sheet data", () => {
+  it("has 453 A2Z questions and 100 appendix questions from the PDF", () => {
+    const a2z = DSA_SECTIONS.filter((s) => !s.appendix).flatMap((s) => s.questions);
+    const extra = DSA_SECTIONS.filter((s) => s.appendix).flatMap((s) => s.questions);
+    expect(a2z).toHaveLength(453);
+    expect(extra).toHaveLength(100);
+    expect(DSA_SECTIONS.filter((s) => !s.appendix)).toHaveLength(20);
+  });
+
+  it("gives every question a practice link and a unique id", () => {
+    expect(ALL.every((q) => q.url.startsWith("https://"))).toBe(true);
+    expect(new Set(ALL.map((q) => q.id)).size).toBe(553);
+  });
+});
+
+describe("DSA progress counts", () => {
+  it("updates solved, remaining and percent when questions are ticked", () => {
+    const solved = { [ALL[0]!.id]: true, [ALL[1]!.id]: true };
+    expect(computeProgress(ALL, solved)).toEqual({ total: 553, solved: 2, remaining: 551, percent: 0.4 });
+    expect(computeProgress(ALL, {})).toMatchObject({ solved: 0, remaining: 553, percent: 0 });
+  });
+});
+
+describe("coding streak", () => {
+  it("counts consecutive days and survives until a full day is missed", () => {
+    const today = new Date(2026, 10, 9);
+    expect(computeStreak(["2026-11-07", "2026-11-08", "2026-11-09"], today)).toBe(3);
+    expect(computeStreak(["2026-11-07", "2026-11-08"], today)).toBe(2);
+    expect(computeStreak(["2026-11-06"], today)).toBe(0);
+  });
+});
+
+describe("focus timer", () => {
+  it("pomodoro is 25 minutes of work then a 5 minute break", () => {
+    expect(WORK_MS).toBe(25 * 60_000);
+    expect(BREAK_MS).toBe(5 * 60_000);
+    const running = start(initialTimer, 0);
+    const { state, finished } = tick(running, WORK_MS);
+    expect(finished).toBe("work");
+    expect(state.phase).toBe("break");
+    expect(state.completedPomodoros).toBe(1);
+    expect(displayMs(state, WORK_MS)).toBe(BREAK_MS);
+  });
+
+  it("infinite mode counts up past any limit and keeps time across pause", () => {
+    let s = start(switchMode(initialTimer, "stopwatch"), 0);
+    const threeHours = 3 * 60 * 60_000;
+    expect(tick(s, threeHours).finished).toBeNull();
+    s = pause(s, threeHours);
+    expect(displayMs(s, threeHours + 99_999)).toBe(threeHours);
+  });
+});

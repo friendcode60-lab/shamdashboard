@@ -22,6 +22,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
 import { cn } from "@/lib/utils";
+import { PRIORITY_STYLE, SEED_TODOS, sortTodos, type Priority, type Todo } from "@/lib/todos";
 
 export const Route = createFileRoute("/focus")({
   head: () => ({
@@ -207,28 +208,6 @@ function ModeButton({ active, onClick, children }: { active: boolean; onClick: (
 
 /* ---------------- To-do ---------------- */
 
-type Priority = "High" | "Medium" | "Low";
-interface Todo {
-  id: string;
-  text: string;
-  priority: Priority;
-  done: boolean;
-  createdAt: number;
-}
-
-const PRIORITY_ORDER: Record<Priority, number> = { High: 0, Medium: 1, Low: 2 };
-const PRIORITY_STYLE: Record<Priority, string> = {
-  High: "border-destructive/60 bg-destructive/10 text-destructive",
-  Medium: "border-warning/60 bg-warning/10 text-warning",
-  Low: "border-accent/60 bg-accent/10 text-accent",
-};
-
-const SEED_TODOS: Todo[] = [
-  { id: "td1", text: "Solve 3 problems from the A2Z sheet", priority: "High", done: false, createdAt: 3 },
-  { id: "td2", text: "Revise Spring Security filter chain", priority: "Medium", done: false, createdAt: 2 },
-  { id: "td3", text: "Push Tixify seat-lock branch", priority: "Low", done: false, createdAt: 1 },
-];
-
 function TodoList() {
   const [todos, setTodos] = usePersistentState<Todo[]>("todos", SEED_TODOS);
   const [text, setText] = useState("");
@@ -241,14 +220,7 @@ function TodoList() {
 
   const visible = useMemo(
     () =>
-      todos
-        .filter((t) => (filter === "all" ? true : filter === "done" ? t.done : !t.done))
-        .sort(
-          (a, b) =>
-            Number(a.done) - Number(b.done) ||
-            PRIORITY_ORDER[a.priority] - PRIORITY_ORDER[b.priority] ||
-            b.createdAt - a.createdAt,
-        ),
+      sortTodos(todos.filter((t) => (filter === "all" ? true : filter === "done" ? t.done : !t.done))),
     [todos, filter],
   );
 

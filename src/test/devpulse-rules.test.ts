@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { DSA_SECTIONS } from "@/data/dsa-sheet";
 import { computeProgress } from "@/lib/dsa";
-import { computeStreak } from "@/lib/streak";
+import { computeStreak, streakWarning } from "@/lib/streak";
+import { topActiveTasks, type Todo } from "@/lib/todos";
 import { hasQuestionNote, notedQuestionIds, saveQuestionNote } from "@/lib/question-notes";
 import { addSubject, removeSubject } from "@/lib/subjects";
 import { BREAK_MS, WORK_MS, displayMs, initialTimer, pause, start, switchMode, tick } from "@/lib/timer";
@@ -63,6 +64,24 @@ describe("coding streak", () => {
     expect(computeStreak(["2026-11-07", "2026-11-08", "2026-11-09"], today)).toBe(3);
     expect(computeStreak(["2026-11-07", "2026-11-08"], today)).toBe(2);
     expect(computeStreak(["2026-11-06"], today)).toBe(0);
+  });
+});
+
+describe("streak warning", () => {
+  it("warns only when nothing is done today and 4 hours or less are left", () => {
+    expect(streakWarning([], new Date(2026, 10, 9, 20, 0))).toBe(4 * 3_600_000);
+    expect(streakWarning([], new Date(2026, 10, 9, 19, 59))).toBeNull();
+    expect(streakWarning(["2026-11-09"], new Date(2026, 10, 9, 23, 0))).toBeNull();
+  });
+});
+
+describe("top 3 active tasks", () => {
+  it("shows the 3 most important unfinished tasks, High first", () => {
+    const t = (id: string, priority: Todo["priority"], done = false, createdAt = 0): Todo => ({
+      id, text: id, priority, done, createdAt,
+    });
+    const todos = [t("low", "Low"), t("doneHigh", "High", true), t("med", "Medium"), t("high", "High"), t("low2", "Low", false, 5)];
+    expect(topActiveTasks(todos).map((x) => x.id)).toEqual(["high", "med", "low2"]);
   });
 });
 

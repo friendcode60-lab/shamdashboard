@@ -87,9 +87,9 @@ export function CommandBar() {
 
   return (
     <section className="flex flex-col gap-4" aria-label="Today at a glance">
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)_minmax(0,1.15fr)]">
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)_minmax(0,1.15fr)]">
         {/* Welcome */}
-        <div className="bg-hero relative overflow-hidden rounded-2xl p-5 text-hero-foreground shadow-[var(--shadow-glass)] md:p-6">
+        <div className="bg-hero relative overflow-hidden rounded-2xl p-5 md:col-span-2 lg:col-span-1 text-hero-foreground shadow-[var(--shadow-glass)] md:p-6">
           <div className="bg-grid pointer-events-none absolute inset-0 opacity-50" aria-hidden />
           <div className="relative flex items-center gap-4">
             <div className="relative h-[72px] w-[72px] shrink-0">
@@ -113,10 +113,10 @@ export function CommandBar() {
             </div>
             <div className="min-w-0">
               <p className="font-mono text-xs text-hero-muted">~/devpulse $ whoami</p>
-              <h1 className="truncate text-xl font-bold md:text-2xl">
+              <h1 className="text-xl font-bold leading-tight md:text-2xl lg:text-xl">
                 {now ? greetingFor(now.getHours()) : "Hello"}, Yogesh
               </h1>
-              <p className="truncate text-sm text-hero-muted">Yogesh Ganesh Gawande · SDE · Java Backend</p>
+              <p className="text-sm text-hero-muted">Yogesh Ganesh Gawande · SDE · Java Backend</p>
             </div>
           </div>
 
@@ -240,6 +240,7 @@ function ProgressRing({ percent }: { percent: number }) {
           stroke="url(#ring-grad)"
           strokeWidth="9"
           strokeLinecap="round"
+          strokeOpacity={dash === 0 ? 0 : 1}
           strokeDasharray={`${dash} ${c}`}
           className="transition-[stroke-dasharray] duration-700"
         />

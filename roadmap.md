@@ -11,3 +11,7 @@
 - [x] Tests for progress counting and timer rules
 - [x] Per-question notes window in DSA tracker (click title), also listed under Key Notes
 - [x] Subject-based Key Notes: subject list, add/remove subjects, pick subject when adding a note
+- [x] Dashboard look inspired by reference: left sidebar, top search bar, card header (welcome, sheet health ring, top 3 tasks)
+- [x] Dark / light theme switch, saved in the browser
+- [x] 4-hours-left streak warning banner
+- [ ] Live LeetCode / GitHub activity sync (needs user's usernames / decision)

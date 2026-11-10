@@ -14,7 +14,10 @@ import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { CommandBar } from "@/components/CommandBar";
 import { TabNav } from "@/components/TabNav";
+import { AppSidebar } from "@/components/AppSidebar";
+import { TopBar } from "@/components/TopBar";
 import { Toaster } from "@/components/ui/sonner";
+import { THEME_INIT_SCRIPT, useTheme } from "@/lib/theme";
 
 function NotFoundComponent() {
   return (
@@ -115,8 +118,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className="dark">
+    <html lang="en" className="dark" suppressHydrationWarning>
       <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
         <HeadContent />
       </head>
       <body>
@@ -132,18 +136,29 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <div className="mx-auto flex min-h-screen max-w-7xl flex-col gap-4 px-3 py-4 md:px-6 md:py-6">
-        <CommandBar />
-        <TabNav />
-        <main className="flex-1">
-          <Outlet />
-        </main>
-        <footer className="pb-2 text-center font-mono text-xs text-muted-foreground">
-          <span className="text-primary">DevPulse</span> · built for Yogesh Ganesh Gawande · progress saved
-          in this browser
-        </footer>
+      <div className="flex min-h-screen w-full">
+        <AppSidebar />
+        <div className="flex min-w-0 flex-1 flex-col">
+          <TopBar />
+          <div className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-4 px-3 py-4 md:px-6 md:py-6">
+            <TabNav />
+            <CommandBar />
+            <main className="flex-1">
+              <Outlet />
+            </main>
+            <footer className="pb-2 text-center font-mono text-xs text-muted-foreground">
+              <span className="text-primary">DevPulse</span> · built for Yogesh Ganesh Gawande · progress saved
+              in this browser
+            </footer>
+          </div>
+        </div>
       </div>
-      <Toaster theme="dark" position="bottom-right" />
+      <AppToaster />
     </QueryClientProvider>
   );
+}
+
+function AppToaster() {
+  const { theme } = useTheme();
+  return <Toaster theme={theme} position="bottom-right" />;
 }

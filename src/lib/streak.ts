@@ -40,7 +40,8 @@ export function streakWarning(activeDays: string[], now: Date): number | null {
   return hours <= STREAK_WARNING_HOURS ? Math.round(hours * 3_600_000) : null;
 }
 
+/** Record today as active. History is kept forever (no cap), so old streaks are never trimmed. */
 export function addActiveDay(activeDays: string[], today: Date): string[] {
   const k = dayKey(today);
-  return activeDays.includes(k) ? activeDays : [...activeDays, k].slice(-400);
+  return activeDays.includes(k) ? activeDays : [...activeDays, k];
 }

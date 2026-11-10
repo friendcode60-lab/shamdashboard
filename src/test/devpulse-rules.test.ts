@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { DSA_SECTIONS } from "@/data/dsa-sheet";
 import { computeProgress } from "@/lib/dsa";
-import { computeStreak, streakWarning } from "@/lib/streak";
+import { addActiveDay, computeStreak, streakWarning } from "@/lib/streak";
 import { topActiveTasks, type Todo } from "@/lib/todos";
 import { hasQuestionNote, notedQuestionIds, saveQuestionNote } from "@/lib/question-notes";
 import { addSubject, removeSubject } from "@/lib/subjects";
@@ -64,6 +64,18 @@ describe("coding streak", () => {
     expect(computeStreak(["2026-11-07", "2026-11-08", "2026-11-09"], today)).toBe(3);
     expect(computeStreak(["2026-11-07", "2026-11-08"], today)).toBe(2);
     expect(computeStreak(["2026-11-06"], today)).toBe(0);
+  });
+});
+
+describe("streak history", () => {
+  it("keeps every active day forever, even after more than 400 days", () => {
+    const start = new Date(2025, 0, 1);
+    let days: string[] = [];
+    for (let i = 0; i < 500; i++) days = addActiveDay(days, new Date(2025, 0, 1 + i));
+    expect(days).toHaveLength(500);
+    expect(days[0]).toBe("2025-01-01");
+    expect(addActiveDay(days, start)).toHaveLength(500);
+    expect(computeStreak(days, new Date(2025, 0, 500))).toBe(500);
   });
 });
 

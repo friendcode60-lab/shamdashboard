@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Flame, Search, StickyNote } from "lucide-react";
-import avatar from "@/assets/yogesh-avatar.jpg.asset.json";
 import { DSA_SECTIONS } from "@/data/dsa-sheet";
 import type { SolvedMap } from "@/lib/dsa";
 import { useActivity } from "@/lib/activity";
@@ -9,9 +8,9 @@ import { usePersistentState } from "@/lib/storage";
 import { hasQuestionNote } from "@/lib/question-notes";
 import { QUESTION_LOOKUP, QuestionNotesSheet, useQuestionNotes } from "@/components/QuestionNotesSheet";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { AccountMenu } from "@/components/AccountMenu";
 import { cn } from "@/lib/utils";
 
-const AVATAR_URL: string | undefined = (avatar as { url?: string } | undefined)?.url;
 const ALL_QUESTIONS = DSA_SECTIONS.flatMap((s) => s.questions);
 
 export function TopBar() {
@@ -146,20 +145,7 @@ export function TopBar() {
             <span className="text-xs text-muted-foreground">day{streak === 1 ? "" : "s"}</span>
           </div>
           <ThemeToggle />
-          <div className="flex items-center gap-2 rounded-full border border-border bg-surface py-1 pl-1 pr-1 sm:pr-3">
-            {AVATAR_URL ? (
-              <img
-                src={AVATAR_URL}
-                alt="Yogesh Ganesh Gawande"
-                className="h-8 w-8 rounded-full object-cover ring-2 ring-primary/70"
-              />
-            ) : (
-              <span className="grid h-8 w-8 place-content-center rounded-full bg-muted font-mono text-xs font-bold text-primary">
-                YG
-              </span>
-            )}
-            <span className="hidden text-sm font-medium sm:inline">Yogesh G.</span>
-          </div>
+          <AccountMenu />
         </div>
       </div>
       <QuestionNotesSheet questionId={openId} onOpenChange={(o) => !o && setOpenId(null)} />

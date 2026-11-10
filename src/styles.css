@@ -75,6 +75,9 @@
   --color-hero-foreground: var(--hero-foreground);
   --color-hero-muted: var(--hero-muted);
   --color-hero-chip: var(--hero-chip);
+  --color-google-bg: var(--google-bg);
+  --color-google-border: var(--google-border);
+  --color-google-text: var(--google-text);
 }
 
 :root {
@@ -152,6 +155,11 @@
   --glow-cyan: 0 0 0 1px oklch(0.58 0.11 205 / 0.4), 0 6px 20px -6px oklch(0.58 0.11 205 / 0.4);
   --shadow-glass: 0 1px 2px oklch(0.3 0.03 250 / 0.05), 0 10px 30px -14px oklch(0.3 0.03 250 / 0.2);
   --selection: oklch(0.58 0.11 205 / 0.22);
+
+  /* Google sign-in button (Google brand rules: light theme) */
+  --google-bg: #ffffff;
+  --google-border: #747775;
+  --google-text: #1f1f1f;
 }
 
 .dark {
@@ -227,6 +235,11 @@
   --glow-cyan: 0 0 0 1px oklch(0.715 0.143 215.221 / 0.5), 0 0 24px -4px oklch(0.715 0.143 215.221 / 0.55);
   --shadow-glass: 0 10px 40px -12px oklch(0 0 0 / 0.6);
   --selection: oklch(0.723 0.219 149.579 / 0.35);
+
+  /* Google sign-in button (Google brand rules: dark theme) */
+  --google-bg: #131314;
+  --google-border: #8e918f;
+  --google-text: #e3e3e3;
 }
 
 @layer base {

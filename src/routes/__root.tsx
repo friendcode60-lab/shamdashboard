@@ -18,6 +18,7 @@ import { AppSidebar } from "@/components/AppSidebar";
 import { TopBar } from "@/components/TopBar";
 import { Toaster } from "@/components/ui/sonner";
 import { THEME_INIT_SCRIPT, useTheme } from "@/lib/theme";
+import { CloudSync } from "@/lib/cloud-sync";
 
 function NotFoundComponent() {
   return (
@@ -147,13 +148,14 @@ function RootComponent() {
               <Outlet />
             </main>
             <footer className="pb-2 text-center font-mono text-xs text-muted-foreground">
-              <span className="text-primary">DevPulse</span> · built for Yogesh Ganesh Gawande · progress saved
-              in this browser
+              <span className="text-primary">DevPulse</span> · built for Yogesh Ganesh Gawande · progress saved in this browser
+              and online when signed in
             </footer>
           </div>
         </div>
       </div>
       <AppToaster />
+      <CloudSync />
     </QueryClientProvider>
   );
 }

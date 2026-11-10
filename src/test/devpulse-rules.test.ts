@@ -3,6 +3,7 @@ import { DSA_SECTIONS } from "@/data/dsa-sheet";
 import { computeProgress } from "@/lib/dsa";
 import { addActiveDay, computeStreak, streakWarning } from "@/lib/streak";
 import { topActiveTasks, type Todo } from "@/lib/todos";
+import { mergeEntry } from "@/lib/sync-merge";
 import { hasQuestionNote, notedQuestionIds, saveQuestionNote } from "@/lib/question-notes";
 import { addSubject, removeSubject } from "@/lib/subjects";
 import { BREAK_MS, WORK_MS, displayMs, initialTimer, pause, start, switchMode, tick } from "@/lib/timer";
@@ -76,6 +77,26 @@ describe("streak history", () => {
     expect(days[0]).toBe("2025-01-01");
     expect(addActiveDay(days, start)).toHaveLength(500);
     expect(computeStreak(days, new Date(2025, 0, 500))).toBe(500);
+  });
+});
+
+describe("online sync merge", () => {
+  it("never loses a streak day: days from this browser and online are combined", () => {
+    const out = mergeEntry(
+      "activity-days",
+      { value: ["2026-11-08", "2026-11-10"], ts: 5 },
+      { value: ["2026-11-09"], ts: 9 },
+    );
+    expect(out?.value).toEqual(["2026-11-08", "2026-11-09", "2026-11-10"]);
+    expect(out?.toLocal).toBe(true);
+    expect(out?.toCloud).toBe(true);
+  });
+
+  it("for everything else the most recently changed copy wins", () => {
+    expect(mergeEntry("todos", { value: [1], ts: 20 }, { value: [2], ts: 10 })).toMatchObject({ value: [1], toCloud: true, toLocal: false });
+    expect(mergeEntry("todos", { value: [1], ts: 10 }, { value: [2], ts: 20 })).toMatchObject({ value: [2], toCloud: false, toLocal: true });
+    expect(mergeEntry("theme", { value: "light", ts: 1 }, undefined)).toMatchObject({ toCloud: true });
+    expect(mergeEntry("theme", undefined, { value: "dark", ts: 1 })).toMatchObject({ toLocal: true });
   });
 });
 

@@ -10,8 +10,8 @@ function json(status: number, body: unknown) {
 /** Signed-in only: turns a recorded spoken answer (WAV) into text. */
 async function handle(request: Request): Promise<Response> {
   const token = request.headers.get("authorization")?.replace(/^Bearer /, "") ?? "";
-  const url = process.env.SUPABASE_URL;
-  const key = process.env.SUPABASE_PUBLISHABLE_KEY;
+  const url = process.env["SUPABASE_URL"];
+  const key = process.env["SUPABASE_PUBLISHABLE_KEY"];
   if (!token || !url || !key) return json(401, { error: "Please sign in to use voice answers." });
   const supabase = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
   const { data: claims, error: authError } = await supabase.auth.getClaims(token);

@@ -49,7 +49,7 @@ function toAiError(error: unknown): AiError {
 }
 
 function apiKey(): string {
-  const key = process.env.LOVABLE_API_KEY;
+  const key = process.env["LOVABLE_API_KEY"];
   if (!key) throw new AiError(friendlyAiMessage(401), 401);
   return key;
 }
@@ -77,7 +77,7 @@ export async function generateStructured<T>(opts: {
     instructions: opts.instructions,
     messages: opts.messages,
     output: Output.object({ schema: jsonSchema<T>(opts.schema), name: opts.name }),
-    abortSignal: opts.signal,
+    ...(opts.signal ? { abortSignal: opts.signal } : {}),
     onError: ({ error }) => {
       streamError = error;
     },
@@ -115,7 +115,7 @@ export async function transcribeAudio(file: File, signal?: AbortSignal): Promise
     method: "POST",
     headers: { Authorization: `Bearer ${key}`, "X-Lovable-AIG-SDK": "fetch" },
     body: form,
-    signal,
+    ...(signal ? { signal } : {}),
   });
   if (!res.ok || !res.body) {
     const body = await res.text().catch(() => "");

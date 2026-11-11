@@ -116,7 +116,7 @@ export async function transcribeRecording(file: File, signal?: AbortSignal): Pro
     method: "POST",
     headers: { Authorization: `Bearer ${token}` },
     body: form,
-    signal,
+    ...(signal ? { signal } : {}),
   });
   const body = (await res.json().catch(() => ({}))) as { text?: string; error?: string };
   if (!res.ok) throw new Error(body.error ?? "Voice answers are unavailable right now.");

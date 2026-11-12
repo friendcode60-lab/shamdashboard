@@ -1,17 +1,19 @@
 import { Link } from "@tanstack/react-router";
-import { BookOpen, Code2, FolderKanban, Timer } from "lucide-react";
+import { Bot, BookOpen, Code2, FolderKanban, MessagesSquare, Timer } from "lucide-react";
 
 export const NAV_ITEMS = [
   { to: "/", label: "A2Z DSA Tracker", short: "DSA", icon: Code2 },
   { to: "/notes", label: "Key Notes", short: "Notes", icon: BookOpen },
   { to: "/projects", label: "Projects", short: "Projects", icon: FolderKanban },
   { to: "/focus", label: "Focus Hub", short: "Focus", icon: Timer },
+  { to: "/english", label: "English Hub", short: "English", icon: MessagesSquare },
+  { to: "/interview", label: "Mock Interview", short: "Interview", icon: Bot },
 ] as const;
 
 /** Phone-only section tabs (the sidebar takes over from tablet width up). */
 export function TabNav() {
   return (
-    <nav className="glass grid grid-cols-4 gap-1 rounded-xl p-1.5 md:hidden" aria-label="Sections">
+    <nav className="glass grid grid-cols-3 gap-1 sm:grid-cols-6 rounded-xl p-1.5 md:hidden" aria-label="Sections">
       {NAV_ITEMS.map(({ to, short, icon: Icon }) => (
         <Link
           key={to}

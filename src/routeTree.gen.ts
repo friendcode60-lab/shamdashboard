@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as EnglishRouteImport } from './routes/english'
 import { Route as FocusRouteImport } from './routes/focus'
 import { Route as NotesRouteImport } from './routes/notes'
 import { Route as ProjectsRouteImport } from './routes/projects'
@@ -18,6 +19,11 @@ import { Route as ApiTranscribeRouteImport } from './routes/api/transcribe'
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EnglishRoute = EnglishRouteImport.update({
+  id: '/english',
+  path: '/english',
   getParentRoute: () => rootRouteImport,
 } as any)
 const FocusRoute = FocusRouteImport.update({
@@ -43,6 +49,7 @@ const ApiTranscribeRoute = ApiTranscribeRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/english': typeof EnglishRoute
   '/focus': typeof FocusRoute
   '/notes': typeof NotesRoute
   '/projects': typeof ProjectsRoute
@@ -50,6 +57,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/english': typeof EnglishRoute
   '/focus': typeof FocusRoute
   '/notes': typeof NotesRoute
   '/projects': typeof ProjectsRoute
@@ -58,6 +66,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/english': typeof EnglishRoute
   '/focus': typeof FocusRoute
   '/notes': typeof NotesRoute
   '/projects': typeof ProjectsRoute
@@ -65,14 +74,23 @@ export interface FileRoutesById {
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/focus' | '/notes' | '/projects' | '/api/transcribe'
+  fullPaths:
+    '/' | '/english' | '/focus' | '/notes' | '/projects' | '/api/transcribe'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/focus' | '/notes' | '/projects' | '/api/transcribe'
-  id: '__root__' | '/' | '/focus' | '/notes' | '/projects' | '/api/transcribe'
+  to: '/' | '/english' | '/focus' | '/notes' | '/projects' | '/api/transcribe'
+  id:
+    | '__root__'
+    | '/'
+    | '/english'
+    | '/focus'
+    | '/notes'
+    | '/projects'
+    | '/api/transcribe'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  EnglishRoute: typeof EnglishRoute
   FocusRoute: typeof FocusRoute
   NotesRoute: typeof NotesRoute
   ProjectsRoute: typeof ProjectsRoute
@@ -86,6 +104,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/english': {
+      id: '/english'
+      path: '/english'
+      fullPath: '/english'
+      preLoaderRoute: typeof EnglishRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/focus': {
@@ -121,6 +146,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  EnglishRoute: EnglishRoute,
   FocusRoute: FocusRoute,
   NotesRoute: NotesRoute,
   ProjectsRoute: ProjectsRoute,

@@ -36,17 +36,33 @@ function Avatar() {
   );
 }
 
-/** Top-right account area: Google sign-in when signed out, profile + sync menu when signed in. */
-export function AccountMenu() {
-  const { user, ready, state, lastSynced } = useCloud();
+/** Google-branded sign-in button; `compact` hides the label on small screens. */
+export function GoogleSignInButton({ compact = false, disabled = false }: { compact?: boolean; disabled?: boolean }) {
   const [busy, setBusy] = useState(false);
-
   const signIn = async () => {
     setBusy(true);
     const result = await lovable.auth.signInWithOAuth("google", { redirect_uri: window.location.origin });
     setBusy(false);
     if (result.error) toast.error("Couldn't sign in with Google. Please try again.");
   };
+  return (
+    <button
+      type="button"
+      onClick={signIn}
+      disabled={busy || disabled}
+      aria-label="Sign in with Google"
+      title="Sign in to save your progress online"
+      className="flex h-10 items-center gap-2.5 rounded-full border border-google-border bg-google-bg px-3 text-sm font-medium text-google-text transition-opacity hover:opacity-90 disabled:opacity-60"
+    >
+      <GoogleG />
+      <span className={compact ? "hidden sm:inline" : undefined}>Sign in with Google</span>
+    </button>
+  );
+}
+
+/** Top-right account area: Google sign-in when signed out, profile + sync menu when signed in. */
+export function AccountMenu() {
+  const { user, ready, state, lastSynced } = useCloud();
 
   const signOut = async () => {
     await supabase.auth.signOut();
@@ -60,17 +76,7 @@ export function AccountMenu() {
           <Avatar />
           <span className="text-sm font-medium">Yogesh G.</span>
         </div>
-        <button
-          type="button"
-          onClick={signIn}
-          disabled={busy || !ready}
-          aria-label="Sign in with Google"
-          title="Sign in to save your progress online"
-          className="flex h-10 items-center gap-2.5 rounded-full border border-google-border bg-google-bg px-3 text-sm font-medium text-google-text transition-opacity hover:opacity-90 disabled:opacity-60"
-        >
-          <GoogleG />
-          <span className="hidden sm:inline">Sign in with Google</span>
-        </button>
+        <GoogleSignInButton compact disabled={!ready} />
       </div>
     );
   }

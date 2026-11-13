@@ -134,6 +134,8 @@ export function clampScore(n: unknown): number {
 function normalize(s: string): string {
   return s
     .toLowerCase()
+    .replace(/²/g, " 2")
+    .replace(/³/g, " 3")
     .replace(/[^a-z0-9+#]+/g, " ")
     .trim();
 }

@@ -35,9 +35,9 @@ export function SpeakButton({
   reader: ReadAloud;
   id: string;
   text: string;
-  rate?: number;
-  label?: string;
-  className?: string;
+  rate?: number | undefined;
+  label?: string | undefined;
+  className?: string | undefined;
 }) {
   const playing = reader.isPlaying(id);
   return (
@@ -65,9 +65,9 @@ export function MicButton({
   className,
 }: {
   onText: (text: string, seconds: number) => void;
-  disabled?: boolean;
-  disabledReason?: string;
-  className?: string;
+  disabled?: boolean | undefined;
+  disabledReason?: string | undefined;
+  className?: string | undefined;
 }) {
   const secondsRef = useRef(0);
   const voice = useVoiceAnswer((text) => onText(text, secondsRef.current));
@@ -96,7 +96,13 @@ export function MicButton({
             <span className="flex items-center gap-1.5 font-mono text-xs text-destructive">
               <span className="animate-pulse-dot h-2 w-2 rounded-full bg-destructive" /> recording
             </span>
-            <Button type="button" variant="ghost" size="sm" onClick={voice.cancel} aria-label="Cancel recording">
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={voice.cancel}
+              aria-label="Cancel recording"
+            >
               <X /> Cancel
             </Button>
           </>

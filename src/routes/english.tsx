@@ -42,7 +42,8 @@ export const Route = createFileRoute("/english")({
       { property: "og:title", content: "English Communication Hub | DevPulse" },
       {
         property: "og:description",
-        content: "Interview speaking templates, STAR answer builder and fluency drills for software engineers.",
+        content:
+          "Interview speaking templates, STAR answer builder and fluency drills for software engineers.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -61,23 +62,34 @@ function EnglishHubPage() {
             <MessagesSquare className="h-5 w-5 text-accent" /> English Communication Hub
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Ready-made phrases for interviews, answers you build yourself, and drills to sound clear and confident.
+            Ready-made phrases for interviews, answers you build yourself, and drills to sound clear
+            and confident.
           </p>
         </div>
         <p className="font-mono text-xs text-muted-foreground">
-          voice: <span className="text-primary">{reader.speaker.voice?.name ?? "browser default"}</span>
+          voice:{" "}
+          <span className="text-primary">{reader.speaker.voice?.name ?? "browser default"}</span>
         </p>
       </header>
 
       <Tabs defaultValue="templates" className="gap-4">
         <TabsList className="glass h-auto w-full flex-wrap justify-start gap-1 rounded-xl p-1.5 sm:w-fit">
-          <TabsTrigger value="templates" className="gap-1.5 font-mono text-xs">
+          <TabsTrigger
+            value="templates"
+            className="gap-1.5 font-mono text-xs data-[state=active]:text-primary"
+          >
             <Sparkles className="h-3.5 w-3.5" /> Speaking templates
           </TabsTrigger>
-          <TabsTrigger value="hr" className="gap-1.5 font-mono text-xs">
+          <TabsTrigger
+            value="hr"
+            className="gap-1.5 font-mono text-xs data-[state=active]:text-primary"
+          >
             <UserRound className="h-3.5 w-3.5" /> HR answer builder
           </TabsTrigger>
-          <TabsTrigger value="fluency" className="gap-1.5 font-mono text-xs">
+          <TabsTrigger
+            value="fluency"
+            className="gap-1.5 font-mono text-xs data-[state=active]:text-primary"
+          >
             <SpellCheck className="h-3.5 w-3.5" /> Fluency &amp; pronunciation
           </TabsTrigger>
         </TabsList>
@@ -124,14 +136,20 @@ function WithBlanks({ text }: { text: string }) {
 /* ---------------- Speaking templates ---------------- */
 
 function Templates({ reader }: { reader: ReadAloud }) {
-  const [activeId, setActiveId] = useState(SPEAKING_TEMPLATES[0].id);
-  const [practised, setPractised] = usePersistentState<Record<string, boolean>>("english-practised", {});
-  const section = SPEAKING_TEMPLATES.find((s) => s.id === activeId) ?? SPEAKING_TEMPLATES[0];
+  const [activeId, setActiveId] = useState(SPEAKING_TEMPLATES[0]!.id);
+  const [practised, setPractised] = usePersistentState<Record<string, boolean>>(
+    "english-practised",
+    {},
+  );
+  const section = SPEAKING_TEMPLATES.find((s) => s.id === activeId) ?? SPEAKING_TEMPLATES[0]!;
   const all = section.phrases.map((p) => p.text).join(" ");
 
   return (
     <div className="grid gap-4 lg:grid-cols-[260px_1fr]">
-      <nav className="glass flex gap-1 overflow-x-auto rounded-2xl p-2 lg:flex-col" aria-label="Template topics">
+      <nav
+        className="glass flex gap-1 overflow-x-auto rounded-2xl p-2 lg:flex-col"
+        aria-label="Template topics"
+      >
         {SPEAKING_TEMPLATES.map((s) => (
           <button
             key={s.id}
@@ -146,7 +164,9 @@ function Templates({ reader }: { reader: ReadAloud }) {
             )}
           >
             <span className="font-medium">{s.title}</span>
-            {practised[s.id] && <Check className="h-4 w-4 shrink-0 text-primary" aria-label="practised" />}
+            {practised[s.id] && (
+              <Check className="h-4 w-4 shrink-0 text-primary" aria-label="practised" />
+            )}
           </button>
         ))}
       </nav>
@@ -158,7 +178,12 @@ function Templates({ reader }: { reader: ReadAloud }) {
             <p className="font-mono text-xs text-accent">// {section.when}</p>
           </div>
           <div className="flex flex-wrap gap-2">
-            <SpeakButton reader={reader} id={`all-${section.id}`} text={all} label="Listen to all" />
+            <SpeakButton
+              reader={reader}
+              id={`all-${section.id}`}
+              text={all}
+              label="Listen to all"
+            />
             <Button
               type="button"
               variant={practised[section.id] ? "neon" : "glass"}
@@ -171,8 +196,8 @@ function Templates({ reader }: { reader: ReadAloud }) {
         </div>
         <p className="text-xs text-muted-foreground">
           Read each line aloud after the voice. Replace the{" "}
-          <span className="rounded bg-warning/15 px-1 font-mono text-warning">[highlighted]</span> parts with your own
-          details.
+          <span className="rounded bg-warning/15 px-1 font-mono text-warning">[highlighted]</span>{" "}
+          parts with your own details.
         </p>
         <ol className="flex flex-col gap-2.5">
           {section.phrases.map((p, i) => (
@@ -183,7 +208,13 @@ function Templates({ reader }: { reader: ReadAloud }) {
                 </span>
                 <div className="flex gap-1.5">
                   <SpeakButton reader={reader} id={`${section.id}-${i}`} text={p.text} label="" />
-                  <Button type="button" variant="ghost" size="sm" onClick={() => copy(p.text)} aria-label="Copy phrase">
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => copy(p.text)}
+                    aria-label="Copy phrase"
+                  >
                     <Copy />
                   </Button>
                 </div>
@@ -202,9 +233,12 @@ function Templates({ reader }: { reader: ReadAloud }) {
 /* ---------------- HR answer builder ---------------- */
 
 function HrBuilder({ reader }: { reader: ReadAloud }) {
-  const [activeId, setActiveId] = useState(HR_BUILDERS[0].id);
-  const [answers, setAnswers] = usePersistentState<Record<string, Record<string, string>>>("hr-answers", {});
-  const builder = HR_BUILDERS.find((b) => b.id === activeId) ?? HR_BUILDERS[0];
+  const [activeId, setActiveId] = useState(HR_BUILDERS[0]!.id);
+  const [answers, setAnswers] = usePersistentState<Record<string, Record<string, string>>>(
+    "hr-answers",
+    {},
+  );
+  const builder = HR_BUILDERS.find((b) => b.id === activeId) ?? HR_BUILDERS[0]!;
   const values = answers[builder.id] ?? {};
   const built = buildAnswer(builder.fields, values);
   const words = built ? built.split(/\s+/).length : 0;
@@ -236,7 +270,9 @@ function HrBuilder({ reader }: { reader: ReadAloud }) {
       <div className="grid gap-4 lg:grid-cols-2">
         <section className="glass flex flex-col gap-4 rounded-2xl p-5">
           <div>
-            <p className="font-mono text-[11px] uppercase tracking-wider text-accent">Interviewer asks</p>
+            <p className="font-mono text-[11px] uppercase tracking-wider text-accent">
+              Interviewer asks
+            </p>
             <h2 className="mt-1 text-lg font-bold">“{builder.question}”</h2>
             <p className="mt-2 flex gap-2 text-sm text-muted-foreground">
               <Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-warning" /> {builder.tip}
@@ -283,7 +319,9 @@ function HrBuilder({ reader }: { reader: ReadAloud }) {
             </span>
           </div>
           {built ? (
-            <p className="rounded-xl border border-border bg-background/40 p-4 text-[15px] leading-relaxed">{built}</p>
+            <p className="rounded-xl border border-border bg-background/40 p-4 text-[15px] leading-relaxed">
+              {built}
+            </p>
           ) : (
             <p className="rounded-xl border border-dashed border-border p-6 text-center font-mono text-sm text-muted-foreground">
               // fill the boxes on the left and your answer appears here
@@ -291,7 +329,13 @@ function HrBuilder({ reader }: { reader: ReadAloud }) {
           )}
           <div className="flex flex-wrap gap-2">
             <SpeakButton reader={reader} id={`hr-${builder.id}`} text={built} label="Listen" />
-            <Button type="button" variant="glass" size="sm" disabled={!built} onClick={() => copy(built)}>
+            <Button
+              type="button"
+              variant="glass"
+              size="sm"
+              disabled={!built}
+              onClick={() => copy(built)}
+            >
               <Copy /> Copy
             </Button>
           </div>
@@ -370,14 +414,30 @@ function Fluency({ reader }: { reader: ReadAloud }) {
 
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             <Stat label="Words" value={String(report.words)} />
-            <Stat label="Fillers" value={String(report.total)} className={report.total ? "text-warning" : "text-primary"} />
-            <Stat label="Per 100 words" value={report.words ? `${report.rate}` : "–"} className={GRADE_STYLE[grade]} sub={report.words ? grade : undefined} />
-            <Stat label="Pace" value={wpm ? `${wpm} wpm` : "–"} sub={wpm ? paceLabel(wpm) : seconds == null ? "record to measure" : undefined} />
+            <Stat
+              label="Fillers"
+              value={String(report.total)}
+              className={report.total ? "text-warning" : "text-primary"}
+            />
+            <Stat
+              label="Per 100 words"
+              value={report.words ? `${report.rate}` : "–"}
+              className={GRADE_STYLE[grade]}
+              sub={report.words ? grade : undefined}
+            />
+            <Stat
+              label="Pace"
+              value={wpm ? `${wpm} wpm` : "–"}
+              sub={wpm ? paceLabel(wpm) : seconds == null ? "record to measure" : undefined}
+            />
           </div>
           {report.byWord.length > 0 && (
             <div className="flex flex-wrap gap-2">
               {report.byWord.map((f) => (
-                <span key={f.word} className="rounded-full border border-warning/40 bg-warning/10 px-2.5 py-1 font-mono text-xs text-warning">
+                <span
+                  key={f.word}
+                  className="rounded-full border border-warning/40 bg-warning/10 px-2.5 py-1 font-mono text-xs text-warning"
+                >
                   “{f.word}” × {f.count}
                 </span>
               ))}
@@ -414,7 +474,10 @@ function Fluency({ reader }: { reader: ReadAloud }) {
         </div>
         <ul className="grid gap-2 sm:grid-cols-2 xl:grid-cols-1 2xl:grid-cols-2">
           {TECH_VOCAB.map((w) => (
-            <li key={w.word} className="flex items-start justify-between gap-2 rounded-xl border border-border bg-background/40 p-3">
+            <li
+              key={w.word}
+              className="flex items-start justify-between gap-2 rounded-xl border border-border bg-background/40 p-3"
+            >
               <div className="min-w-0">
                 <p className="font-semibold">{w.word}</p>
                 <p className="font-mono text-sm text-primary">/{w.say}/</p>
@@ -430,7 +493,17 @@ function Fluency({ reader }: { reader: ReadAloud }) {
   );
 }
 
-function Stat({ label, value, sub, className }: { label: string; value: string; sub?: string; className?: string }) {
+function Stat({
+  label,
+  value,
+  sub,
+  className,
+}: {
+  label: string;
+  value: string;
+  sub?: string | undefined;
+  className?: string | undefined;
+}) {
   return (
     <div className="rounded-xl border border-border bg-background/50 p-3 text-center">
       <p className="text-[10px] uppercase tracking-wider text-muted-foreground">{label}</p>

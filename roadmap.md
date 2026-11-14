@@ -14,4 +14,8 @@
 - [x] Dashboard look inspired by reference: left sidebar, top search bar, card header (welcome, sheet health ring, top 3 tasks)
 - [x] Dark / light theme switch, saved in the browser
 - [x] 4-hours-left streak warning banner
+- [x] English Hub: speaking templates, HR answer builder, pronunciation guide, filler-word drill
+- [x] English Hub: 70-day level-by-level communication plan with saved day checkboxes
+- [x] Mock Interview: replace AI interviewer with editable topic + date/time form, Confirm Schedule, live countdown (days/hours/minutes)
+- [x] Only touch English Hub and Mock Interview (user constraint)
 - [ ] Live LeetCode / GitHub activity sync (needs user's usernames / decision)

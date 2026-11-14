@@ -35,5 +35,7 @@ use the editor.
 - DSA questions live in generated `src/data/dsa-sheet.ts`, extracted from the user's uploaded PDF; keep question ids (`a2z-N`, `x-N`) stable because saved progress is keyed by them.
 - Pure rules (progress counts, streak, timer phases) live in `src/lib/*.ts` and are covered by `src/test/devpulse-rules.test.ts`; keep UI routes thin over them.
 - Per-question DSA notes are keyed by question id in one map and edited only through the shared `QuestionNotesSheet`, so the tracker and Key Notes stay in sync.
-- Each dashboard tab is its own route (`/`, `/notes`, `/projects`, `/focus`); `__root.tsx` wraps them in the shared AppSidebar, TopBar, phone TabNav and CommandBar, all fed by `NAV_ITEMS` in TabNav.
+- Each dashboard tab is its own route (`/`, `/notes`, `/projects`, `/focus`, `/english`, `/interview`); `__root.tsx` wraps them in the shared AppSidebar, TopBar, phone TabNav and CommandBar, all fed by `NAV_ITEMS` in TabNav.
 - Theme: `:root` holds light tokens and `.dark` dark tokens in `src/styles.css`; `useTheme` toggles the `dark` class and an inline head script applies the saved theme before paint, so components must use tokens only.
+- The Mock Interview page is a manual schedule (topic + date/time, countdown) with rules in `src/lib/mock-schedule.ts`; AI is used only for voice-answer transcription in the English Hub via `/api/transcribe`, because the user asked to drop the AI interview simulation.
+- The 70-day English plan content lives in `src/data/communication-plan.ts`; saved ticks are keyed by day number (1–70), so keep day numbers stable.

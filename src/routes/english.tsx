@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import {
+  CalendarCheck,
   Check,
   Copy,
   Eraser,
@@ -25,6 +26,7 @@ import { buildAnswer, countFillers, fluencyGrade, paceLabel, wordsPerMinute } fr
 import { usePersistentState } from "@/lib/storage";
 import { useCloud } from "@/lib/cloud-sync";
 import { MicButton, SpeakButton, useReadAloud, type ReadAloud } from "@/components/VoiceControls";
+import { CommunicationPlan } from "@/components/CommunicationPlan";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -72,8 +74,14 @@ function EnglishHubPage() {
         </p>
       </header>
 
-      <Tabs defaultValue="templates" className="gap-4">
+      <Tabs defaultValue="plan" className="gap-4">
         <TabsList className="glass h-auto w-full flex-wrap justify-start gap-1 rounded-xl p-1.5 sm:w-fit">
+          <TabsTrigger
+            value="plan"
+            className="gap-1.5 font-mono text-xs data-[state=active]:text-primary"
+          >
+            <CalendarCheck className="h-3.5 w-3.5" /> 70-day plan
+          </TabsTrigger>
           <TabsTrigger
             value="templates"
             className="gap-1.5 font-mono text-xs data-[state=active]:text-primary"
@@ -93,6 +101,9 @@ function EnglishHubPage() {
             <SpellCheck className="h-3.5 w-3.5" /> Fluency &amp; pronunciation
           </TabsTrigger>
         </TabsList>
+        <TabsContent value="plan">
+          <CommunicationPlan />
+        </TabsContent>
         <TabsContent value="templates">
           <Templates reader={reader} />
         </TabsContent>

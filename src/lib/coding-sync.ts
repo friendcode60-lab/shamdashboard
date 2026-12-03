@@ -11,7 +11,14 @@ export function countToday(timestamps: number[], today: Date): number {
   return timestamps.filter((t) => dayKey(new Date(t)) === k).length;
 }
 
-/** Usernames: trimmed, only letters, digits, - and _. */
+/** Usernames: accepts a profile link (github.com/x, leetcode.com/u/x) or a bare name; keeps letters, digits, - and _. */
 export function cleanUsername(raw: string): string {
-  return raw.trim().replace(/^@/, "").replace(/[^A-Za-z0-9_-]/g, "");
+  let s = raw.trim().replace(/^@/, "");
+  if (/[/.]/.test(s)) {
+    const parts = s.replace(/^https?:\/\//i, "").split(/[/?#]/).filter(Boolean);
+    const host = parts[0]?.includes(".") ? parts.shift() : undefined;
+    if (host && /leetcode/i.test(host) && (parts[0] === "u" || parts[0] === "profile")) parts.shift();
+    s = parts[0] ?? "";
+  }
+  return s.replace(/[^A-Za-z0-9_-]/g, "");
 }

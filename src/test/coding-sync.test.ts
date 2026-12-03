@@ -10,4 +10,9 @@ describe("coding sync", () => {
     expect(countToday([a, b, c], new Date(2026, 11, 1, 23))).toBe(2);
   });
   it("cleans usernames", () => expect(cleanUsername(" @yogesh_g-1! ")).toBe("yogesh_g-1"));
+  it("takes the username out of profile links", () => {
+    expect(cleanUsername("https://github.com/yogesh-g")).toBe("yogesh-g");
+    expect(cleanUsername("https://leetcode.com/u/yogesh_g/")).toBe("yogesh_g");
+    expect(cleanUsername("leetcode.com/yogesh_g")).toBe("yogesh_g");
+  });
 });

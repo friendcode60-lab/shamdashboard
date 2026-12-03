@@ -18,4 +18,4 @@
 - [x] English Hub: 70-day level-by-level communication plan with saved day checkboxes
 - [x] Mock Interview: replace AI interviewer with editable topic + date/time form, Confirm Schedule, live countdown (days/hours/minutes)
 - [x] Only touch English Hub and Mock Interview (user constraint)
-- [ ] Live LeetCode / GitHub activity sync (needs user's usernames / decision)
+- [x] Live LeetCode / GitHub activity sync (usernames entered in the app)

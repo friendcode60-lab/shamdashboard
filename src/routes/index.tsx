@@ -28,6 +28,7 @@ import {
 } from "@/lib/dsa";
 import { usePersistentState } from "@/lib/storage";
 import { useActivity } from "@/lib/activity";
+import { CodingSync } from "@/components/CodingSync";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -100,6 +101,7 @@ function DsaTracker() {
 
   return (
     <div className="space-y-4">
+      <CodingSync />
       {/* Progress dashboard */}
       <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <StatCard icon={<ListChecks className="h-5 w-5 text-accent" />} label="Total Problems" value={overall.total} sub={`${A2Z.length} A2Z + ${EXTRA.length} extra`} />

@@ -1,0 +1,91 @@
+import { useCallback, useEffect, useState } from "react";
+import { Github, RefreshCw, Code2 } from "lucide-react";
+import { useServerFn } from "@tanstack/react-start";
+import { getGithubActivity, getLeetcodeActivity, type GithubResult, type LeetcodeResult } from "@/lib/coding-sync.functions";
+import { activityDays, cleanUsername, countToday } from "@/lib/coding-sync";
+import { usePersistentState } from "@/lib/storage";
+import { useActivity } from "@/lib/activity";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+
+const EVERY_MS = 15 * 60 * 1000;
+
+/** GitHub + LeetCode activity, auto-refreshed; active days feed the coding streak. */
+export function CodingSync() {
+  const [names, setNames, loaded] = usePersistentState("coding-accounts", { github: "", leetcode: "" });
+  const [draft, setDraft] = useState({ github: "", leetcode: "" });
+  const [gh, setGh] = useState<GithubResult | null>(null);
+  const [lc, setLc] = useState<LeetcodeResult | null>(null);
+  const [busy, setBusy] = useState(false);
+  const { setDays } = useActivityDays();
+  const ghFn = useServerFn(getGithubActivity);
+  const lcFn = useServerFn(getLeetcodeActivity);
+
+  useEffect(() => setDraft(names), [names]);
+
+  const refresh = useCallback(async () => {
+    if (!names.github && !names.leetcode) return;
+    setBusy(true);
+    const [g, l] = await Promise.all([
+      names.github ? ghFn({ data: { user: names.github } }) : Promise.resolve(null),
+      names.leetcode ? lcFn({ data: { user: names.leetcode } }) : Promise.resolve(null),
+    ]);
+    setGh(g);
+    setLc(l);
+    setBusy(false);
+    const found = activityDays([...(g?.pushes ?? []), ...(l?.submissions ?? [])]);
+    if (found.length) setDays((d) => [...new Set([...d, ...found])].sort());
+  }, [names, ghFn, lcFn, setDays]);
+
+  useEffect(() => {
+    if (!loaded) return;
+    void refresh();
+    const t = setInterval(() => void refresh(), EVERY_MS);
+    return () => clearInterval(t);
+  }, [loaded, refresh]);
+
+  const save = () => setNames({ github: cleanUsername(draft.github), leetcode: cleanUsername(draft.leetcode) });
+  const now = new Date();
+
+  return (
+    <section className="glass flex flex-col gap-4 rounded-xl p-4" aria-label="GitHub and LeetCode sync">
+      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
+        <h2 className="truncate font-mono text-sm font-semibold">GitHub + LeetCode auto-sync</h2>
+        <Button size="sm" variant="outline" onClick={() => void refresh()} disabled={busy}>
+          <RefreshCw className={busy ? "h-4 w-4 animate-spin" : "h-4 w-4"} /> Sync
+        </Button>
+      </div>
+      <div className="grid gap-2 sm:grid-cols-[1fr_1fr_auto]">
+        <Input aria-label="GitHub username" placeholder="GitHub username" value={draft.github} onChange={(e) => setDraft({ ...draft, github: e.target.value })} />
+        <Input aria-label="LeetCode username" placeholder="LeetCode username" value={draft.leetcode} onChange={(e) => setDraft({ ...draft, leetcode: e.target.value })} />
+        <Button onClick={save}>Save</Button>
+      </div>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <div className="rounded-lg border border-border bg-surface p-3 text-sm">
+          <p className="mb-1 flex items-center gap-2 font-medium"><Github className="h-4 w-4" /> GitHub</p>
+          {!names.github ? <p className="text-muted-foreground">Add your username to start.</p>
+            : !gh ? <p className="text-muted-foreground">Loading…</p>
+            : !gh.ok ? <p className="text-destructive">{gh.error}</p>
+            : <p><span className="font-mono text-lg font-bold text-primary">{countToday(gh.pushes, now)}</span> pushes today · {gh.commits} recent commits · {activityDays(gh.pushes).length} active days</p>}
+        </div>
+        <div className="rounded-lg border border-border bg-surface p-3 text-sm">
+          <p className="mb-1 flex items-center gap-2 font-medium"><Code2 className="h-4 w-4" /> LeetCode</p>
+          {!names.leetcode ? <p className="text-muted-foreground">Add your username to start.</p>
+            : !lc ? <p className="text-muted-foreground">Loading…</p>
+            : !lc.ok ? <p className="text-destructive">{lc.error}</p>
+            : <>
+                <p><span className="font-mono text-lg font-bold text-primary">{lc.solved.all}</span> solved · E {lc.solved.easy} · M {lc.solved.medium} · H {lc.solved.hard}</p>
+                {lc.recent[0] && <p className="truncate text-xs text-muted-foreground">Last: {lc.recent[0].title}</p>}
+              </>}
+        </div>
+      </div>
+      <p className="text-xs text-muted-foreground">Refreshes every 15 minutes. Days you push code or solve on LeetCode count toward your streak.</p>
+    </section>
+  );
+}
+
+function useActivityDays() {
+  const a = useActivity();
+  const [, setDays] = usePersistentState<string[]>("activity-days", []);
+  return { ...a, setDays };
+}

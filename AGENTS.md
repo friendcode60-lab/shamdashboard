@@ -39,3 +39,4 @@ use the editor.
 - Theme: `:root` holds light tokens and `.dark` dark tokens in `src/styles.css`; `useTheme` toggles the `dark` class and an inline head script applies the saved theme before paint, so components must use tokens only.
 - The Mock Interview page is a manual schedule (topic + date/time, countdown) with rules in `src/lib/mock-schedule.ts`; AI is used only for voice-answer transcription in the English Hub via `/api/transcribe`, because the user asked to drop the AI interview simulation.
 - The 70-day English plan content lives in `src/data/communication-plan.ts`; saved ticks are keyed by day number (1–70), so keep day numbers stable.
+- GitHub/LeetCode sync: public APIs fetched via server fns in `src/lib/coding-sync.functions.ts` (no keys; LeetCode blocks browser CORS); usernames saved under key `coding-accounts`, found active days are merged into `activity-days`.

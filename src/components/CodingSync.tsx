@@ -10,7 +10,7 @@ import { useActivity } from "@/lib/activity";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 
-const EVERY_MS = 15 * 60 * 1000;
+const EVERY_MS = 60 * 1000;
 
 /** GitHub + LeetCode activity, auto-refreshed; active days feed the coding streak. */
 export function CodingSync() {
@@ -42,8 +42,11 @@ export function CodingSync() {
   useEffect(() => {
     if (!loaded) return;
     void refresh();
-    const t = setInterval(() => void refresh(), EVERY_MS);
-    return () => clearInterval(t);
+    const tick = () => { if (document.visibilityState === "visible") void refresh(); };
+    const t = setInterval(tick, EVERY_MS);
+    window.addEventListener("focus", tick);
+    document.addEventListener("visibilitychange", tick);
+    return () => { clearInterval(t); window.removeEventListener("focus", tick); document.removeEventListener("visibilitychange", tick); };
   }, [loaded, refresh]);
 
   const save = () => setNames({ github: cleanUsername(draft.github), leetcode: cleanUsername(draft.leetcode) });
@@ -108,7 +111,7 @@ export function CodingSync() {
               </>}
         </div>
       </div>
-      <p className="text-xs text-muted-foreground">Refreshes every 15 minutes. In the last 4 hours of the day you get a warning (and a browser alert, if allowed) when there's no commit or LeetCode solve yet. Days you push code or solve on LeetCode count toward your streak.</p>
+      <p className="text-xs text-muted-foreground">Checks every minute while this tab is open, and as soon as you come back to it. In the last 4 hours of the day you get a warning (and a browser alert, if allowed) when there's no commit or LeetCode solve yet. Days you push code or solve on LeetCode count toward your streak.</p>
     </section>
   );
 }

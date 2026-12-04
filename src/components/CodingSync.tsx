@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
-import { Github, RefreshCw, Code2 } from "lucide-react";
+import { Github, RefreshCw, Code2, AlertTriangle } from "lucide-react";
+import { fetchGithubInBrowser } from "@/lib/github-client";
+import { hoursLeftToday, STREAK_WARNING_HOURS } from "@/lib/streak";
 import { useServerFn } from "@tanstack/react-start";
 import { getGithubActivity, getLeetcodeActivity, type GithubResult, type LeetcodeResult } from "@/lib/coding-sync.functions";
 import { activityDays, cleanUsername, countToday } from "@/lib/coding-sync";
@@ -27,7 +29,7 @@ export function CodingSync() {
     if (!names.github && !names.leetcode) return;
     setBusy(true);
     const [g, l] = await Promise.all([
-      names.github ? ghFn({ data: { user: names.github } }) : Promise.resolve(null),
+      names.github ? fetchGithubInBrowser(names.github).then((r) => r ?? ghFn({ data: { user: names.github } })) : Promise.resolve(null),
       names.leetcode ? lcFn({ data: { user: names.leetcode } }) : Promise.resolve(null),
     ]);
     setGh(g);
@@ -46,6 +48,27 @@ export function CodingSync() {
 
   const save = () => setNames({ github: cleanUsername(draft.github), leetcode: cleanUsername(draft.leetcode) });
   const now = new Date();
+  const late = hoursLeftToday(now) <= STREAK_WARNING_HOURS;
+  const missing = [
+    names.github && gh?.ok && countToday(gh.pushes, now) === 0 ? "GitHub commit" : null,
+    names.leetcode && lc?.ok && countToday(lc.submissions, now) === 0 ? "LeetCode problem" : null,
+  ].filter(Boolean) as string[];
+  const warn = late && missing.length > 0;
+  const hrs = Math.floor(hoursLeftToday(now));
+  const mins = Math.floor((hoursLeftToday(now) % 1) * 60);
+
+  useEffect(() => {
+    if (!warn || typeof Notification === "undefined") return;
+    const key = `streak-alert-${now.toDateString()}`;
+    if (localStorage.getItem(key)) return;
+    const fire = () => {
+      new Notification("DevPulse: no activity today!", { body: `No ${missing.join(" or ")} today. ${hrs}h ${mins}m left to keep your streak.` });
+      localStorage.setItem(key, "1");
+    };
+    if (Notification.permission === "granted") fire();
+    else if (Notification.permission === "default") void Notification.requestPermission().then((p) => p === "granted" && fire());
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [warn]);
 
   return (
     <section className="glass flex flex-col gap-4 rounded-xl p-4" aria-label="GitHub and LeetCode sync">
@@ -60,6 +83,12 @@ export function CodingSync() {
         <Input aria-label="LeetCode username" placeholder="LeetCode username" value={draft.leetcode} onChange={(e) => setDraft({ ...draft, leetcode: e.target.value })} />
         <Button onClick={save}>Save</Button>
       </div>
+      {warn && (
+        <div role="alert" className="flex items-center gap-3 rounded-lg border border-warning/50 bg-warning/10 px-3 py-2 text-sm">
+          <AlertTriangle className="h-5 w-5 shrink-0 text-warning" />
+          <span><b className="text-warning">Warning: no {missing.join(" or ")} today!</b> Only {hrs}h {mins}m left — do it now to keep your streak.</span>
+        </div>
+      )}
       <div className="grid gap-3 sm:grid-cols-2">
         <div className="rounded-lg border border-border bg-surface p-3 text-sm">
           <p className="mb-1 flex items-center gap-2 font-medium"><Github className="h-4 w-4" /> GitHub</p>
@@ -79,7 +108,7 @@ export function CodingSync() {
               </>}
         </div>
       </div>
-      <p className="text-xs text-muted-foreground">Refreshes every 15 minutes. Days you push code or solve on LeetCode count toward your streak.</p>
+      <p className="text-xs text-muted-foreground">Refreshes every 15 minutes. In the last 4 hours of the day you get a warning (and a browser alert, if allowed) when there's no commit or LeetCode solve yet. Days you push code or solve on LeetCode count toward your streak.</p>
     </section>
   );
 }
